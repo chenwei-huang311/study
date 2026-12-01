@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="GradStep" />
+  <meta name="theme-color" content="#FAF8F5" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <title>GradStep · 研進</title>
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --border: #EEEAE2;
+      --text: #2D3134;
+      --muted: #7F878C;
+      --subtle: #F3EFE9;
+
+      /* Macaron Palette */
+      --mint: #A8E6CF;
+      --mint-bg: #EAF8F2;
+      --mint-text: #1E5A43;
+
+      --lavender: #C7CEEA;
+      --lavender-bg: #F1F3FA;
+      --lavender-text: #3A436B;
+
+      --peach: #FFDAC1;
+      --peach-bg: #FFF4EC;
+      --peach-text: #7D4422;
+
+      --butter: #FFE8A3;
+      --butter-bg: #FFF9E6;
+      --butter-text: #6E5611;
+
+      --rose: #FFB7B2;
+      --rose-bg: #FFF0EF;
+      --rose-text: #7A2E2B;
+
+      --sky: #BDE0FE;
+      --sky-bg: #EEF7FF;
+      --sky-text: #1E4E75;
+
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 4px 18px rgba(45, 49, 52, 0.045);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      min-height: 100%;
+      overscroll-behavior-y: none;
+    }
+
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: calc(env(safe-area-inset-top, 16px) + 14px) 18px calc(env(safe-area-inset-bottom, 16px) + 96px);
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 16px;
+    }
+
+    .app-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      margin: 0;
+    }
+
+    .date-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Summary Data Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric-box {
+      background: var(--bg);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-val {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .metric-unit {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--lavender), var(--peach), var(--mint));
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Quick Actions Bar (Anti-Friction) */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-pick {
+      background: var(--lavender-bg);
+      color: var(--lavender-text);
+      border: 1px solid var(--lavender);
+    }
+
+    .btn-add {
+      background: var(--mint-bg);
+      color: var(--mint-text);
+      border: 1px solid var(--mint);
+    }
+
+    .btn-butter {
+      background: var(--butter-bg);
+      color: var(--butter-text);
+      border: 1px solid var(--butter);
+    }
+
+    .btn-primary {
+      background: var(--text);
+      color: #FFFFFF;
+    }
+
+    .btn-ghost {
+      background: var(--subtle);
+      color: var(--text);
+    }
+
+    /* Filter Chips */
+    .chips-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex: 0 0 auto;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip.active {
+      background: var(--text);
+      color: #FFFFFF;
+      border-color: var(--text);
+    }
+
+    /* Task Cards */
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+      margin: 14px 2px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .task-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .task-card.done {
+      opacity: 0.62;
+    }
+
+    .task-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .tag-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .task-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0;
+      word-break: break-word;
+    }
+
+    .task-micro {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .task-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .task-progress-wrap {
+      flex: 1;
+    }
+
+    .task-count-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .step-btn.plus {
+      background: var(--mint-bg);
+      border-color: var(--mint);
+      color: var(--mint-text);
+      width: 44px;
+    }
+
+    .step-btn:active {
+      transform: scale(0.92);
+    }
+
+    .focus-trigger {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      background: var(--subtle);
+    }
+
+    /* Floating Distraction Capture Pill */
+    .fab-thought {
+      position: fixed;
+      right: 18px;
+      bottom: calc(env(safe-area-inset-bottom, 16px) + 76px);
+      background: var(--butter);
+      color: var(--butter-text);
+      border: 1px solid #F0D47A;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(110, 86, 17, 0.16);
+      cursor: pointer;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .fab-thought:active {
+      transform: scale(0.95);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 12px calc(env(safe-area-inset-bottom, 12px) + 6px);
+      z-index: 50;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--text);
+      background: var(--subtle);
+    }
+
+    .nav-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Distraction List */
+    .thought-input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 16px; /* Prevents iOS auto-zoom */
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--lavender);
+      background: #FFFFFF;
+    }
+
+    .thought-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+    }
+
+    .thought-item.cleared {
+      opacity: 0.5;
+      text-decoration: line-through;
+    }
+
+    .thought-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .icon-btn {
+      border: none;
+      background: var(--subtle);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Stats Charts */
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 4px;
+      height: 120px;
+      padding-top: 16px;
+    }
+
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+
+    .bar-val {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .bar-rect {
+      width: 100%;
+      max-width: 22px;
+      border-radius: 6px 6px 3px 3px;
+      background: var(--mint);
+      min-height: 4px;
+      transition: height 0.3s ease;
+    }
+
+    .bar-rect.empty {
+      background: var(--subtle);
+    }
+
+    .bar-day {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .subject-stat-row {
+      margin-bottom: 12px;
+    }
+
+    /* Modals & Overlays */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 49, 52, 0.35);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      padding: 20px 18px calc(env(safe-area-inset-bottom, 16px) + 20px);
+      box-shadow: 0 -8px 30px rgba(0,0,0,0.08);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Fullscreen Focus Mode Overlay */
+    .focus-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 120;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(env(safe-area-inset-top, 16px) + 18px) 22px calc(env(safe-area-inset-bottom, 16px) + 24px);
+    }
+
+    .focus-overlay.open {
+      display: flex;
+    }
+
+    .focus-center {
+      text-align: center;
+      margin: auto 0;
+    }
+
+    .focus-big-count {
+      font-size: 56px;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      margin: 12px 0;
+    }
+
+    .focus-plus-btn {
+      width: 100%;
+      max-width: 320px;
+      padding: 20px;
+      font-size: 20px;
+      font-weight: 700;
+      border-radius: 22px;
+      border: 2px solid var(--mint);
+      background: var(--mint-bg);
+      color: var(--mint-text);
+      cursor: pointer;
+      margin: 20px auto 10px;
+      display: block;
+      box-shadow: 0 8px 24px rgba(168, 230, 207, 0.35);
+      transition: transform 0.1s ease;
+    }
+
+    .focus-plus-btn:active {
+      transform: scale(0.95);
+    }
+
+    .focus-micro-box {
+      background: var(--peach-bg);
+      color: var(--peach-text);
+      border: 1px solid var(--peach);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 13px;
+      display: inline-block;
+      margin-bottom: 14px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 16px) + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: var(--text);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <div class="app-shell">
+    <!-- VIEW 1: TASKS / PROBLEM COUNT -->
+    <div class="view active" id="view-tasks">
+      <div class="top-bar">
+        <div>
+          <h1 class="app-title">GradStep</h1>
+          <div class="date-label" id="today-date"></div>
+        </div>
+        <div class="date-label num" id="streak-pill" style="background:var(--peach-bg);color:var(--peach-text);padding:5px 10px;border-radius:999px;font-weight:600;">
+          連續 0 天
+        </div>
+      </div>
+
+      <!-- Minimalist Data Summary -->
+      <div class="card">
+        <div class="hero-metrics">
+          <div class="metric-box">
+            <div class="metric-label">今日推進</div>
+            <div class="metric-val num" id="stat-today-done">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">待完成量</div>
+            <div class="metric-val num" id="stat-remaining">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">累計總量</div>
+            <div class="metric-val num" id="stat-total-all">0</div>
+          </div>
+        </div>
+        <div class="progress-header">
+          <span>目前清單達成率</span>
+          <span class="num" id="stat-pct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="stat-progress-bar" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Anti-Friction Buttons -->
+      <div class="quick-actions">
+        <button class="btn btn-pick" id="btn-random-pick">🎲 幫我選一個開始</button>
+        <button class="btn btn-add" id="btn-open-add">＋ 新增進度任務</button>
+      </div>
+
+      <!-- Subject Filter Chips -->
+      <div class="chips-row" id="subject-chips"></div>
+
+      <!-- Active Tasks -->
+      <div class="section-title">
+        <span>進行中</span>
+        <span class="num" id="active-count-label">0 項</span>
+      </div>
+      <div id="active-task-list"></div>
+
+      <!-- Completed Tasks -->
+      <div id="completed-section" style="display:none;">
+        <div class="section-title">
+          <span>已完成</span>
+          <button class="icon-btn" id="btn-clear-done" style="font-size:11px;">清除已完成</button>
+        </div>
+        <div id="completed-task-list"></div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: THOUGHT PARKING LOT -->
+    <div class="view" id="view-thoughts">
+      <div class="top-bar">
+        <div>
+          <h1 class="app-title">雜念暫存箱</h1>
+          <div class="date-label">讀書中冒出的想法先丟這，晚點再處理</div>
+        </div>
+        <span class="date-label num" id="thought-count-badge" style="background:var(--butter-bg);color:var(--butter-text);padding:5px 10px;border-radius:999px;font-weight:600;">0 則</span>
+      </div>
+
+      <div class="card">
+        <div class="thought-input-row" style="margin-bottom:0;">
+          <input type="text" id="thought-page-input" placeholder="輸入突然想到的事、想查的東西..." />
+          <button class="btn btn-butter" id="btn-add-thought-page" style="flex-shrink:0;">暫存</button>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <span>待處理雜念</span>
+        <button class="icon-btn" id="btn-clear-thoughts" style="font-size:11px;">清除已處理</button>
+      </div>
+      <div id="thought-list"></div>
+    </div>
+
+    <!-- VIEW 3: DATA STATS & SETTINGS -->
+    <div class="view" id="view-stats">
+      <div class="top-bar">
+        <div>
+          <h1 class="app-title">數據統計</h1>
+          <div class="date-label">純數字追蹤，無多餘干擾</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="hero-metrics" style="grid-template-columns: 1fr 1fr; margin-bottom:0;">
+          <div class="metric-box">
+            <div class="metric-label">近 7 日推進總量</div>
+            <div class="metric-val num" id="stat-7d">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">累計攔截雜念</div>
+            <div class="metric-val num" id="stat-thoughts-total">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="progress-header" style="margin-bottom:0;">
+          <span style="font-weight:600;color:var(--text);">近 14 日推進紀錄</span>
+          <span class="num" id="stat-14d-avg">日均 0</span>
+        </div>
+        <div class="bar-chart" id="chart-14d"></div>
+      </div>
+
+      <div class="card">
+        <div class="progress-header" style="margin-bottom:12px;">
+          <span style="font-weight:600;color:var(--text);">各科累計占比</span>
+        </div>
+        <div id="subject-stats-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="progress-header" style="margin-bottom:10px;">
+          <span style="font-weight:600;color:var(--text);">科目管理</span>
+        </div>
+        <div class="thought-input-row">
+          <input type="text" id="new-subject-input" placeholder="新增科目名稱..." />
+          <button class="btn btn-ghost" id="btn-add-subject" style="flex-shrink:0;">新增</button>
+        </div>
+        <div class="chips-row" id="manage-subjects-list" style="flex-wrap:wrap;overflow:visible;"></div>
+      </div>
+
+      <div class="card">
+        <div class="progress-header" style="margin-bottom:10px;">
+          <span style="font-weight:600;color:var(--text);">資料備份（本機儲存）</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-ghost" id="btn-export-data" style="flex:1;">匯出 JSON</button>
+          <button class="btn btn-ghost" id="btn-import-data" style="flex:1;">匯入還原</button>
+          <input type="file" id="import-file-input" accept=".json" style="display:none;" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Quick Thought Capture Button -->
+  <button class="fab-thought" id="fab-thought">💡 存雜念</button>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-view="tasks">
+      <span class="nav-icon">◫</span>
+      <span>推進</span>
+    </button>
+    <button class="nav-item" data-view="thoughts">
+      <span class="nav-icon">✦</span>
+      <span>雜念箱</span>
+    </button>
+    <button class="nav-item" data-view="stats">
+      <span class="nav-icon">▤</span>
+      <span>數據</span>
+    </button>
+  </nav>
+
+  <!-- Modal: Add / Edit Task -->
+  <div class="modal-backdrop" id="modal-task">
+    <div class="modal-sheet">
+      <div class="modal-title">
+        <span id="modal-task-heading">新增進度任務</span>
+        <button class="icon-btn" id="btn-close-task-modal">關閉</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">科目</label>
+        <select id="task-subject"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">任務名稱（例如：傅立葉級數歷屆、二極體推導）</label>
+        <input type="text" id="task-title" placeholder="輸入具體內容..." />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">目標數量</label>
+          <input type="number" id="task-target" value="5" min="1" max="500" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">單位</label>
+          <select id="task-unit">
+            <option value="題">題</option>
+            <option value="頁">頁</option>
+            <option value="節">節</option>
+            <option value="堂">堂</option>
+            <option value="回">回</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">無痛第一步（選填，降低啟動阻力）</label>
+        <input type="text" id="task-micro" placeholder="例：先打開講義抄完第一題題目就好" />
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px;">
+        <button class="btn btn-ghost" id="btn-delete-task" style="display:none;color:var(--rose-text);background:var(--rose-bg);">刪除</button>
+        <button class="btn btn-primary" id="btn-save-task" style="flex:1;">儲存任務</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Quick Thought Capture -->
+  <div class="modal-backdrop" id="modal-thought">
+    <div class="modal-sheet">
+      <div class="modal-title">
+        <span>💡 快速暫存雜念</span>
+        <button class="icon-btn" id="btn-close-thought-modal">關閉</button>
+      </div>
+      <div class="form-group">
+        <input type="text" id="quick-thought-input" placeholder="想到什麼直接丟進來，先回頭繼續寫..." />
+      </div>
+      <button class="btn btn-butter" id="btn-save-quick-thought" style="width:100%;">丟進暫存箱並繼續</button>
+    </div>
+  </div>
+
+  <!-- Fullscreen Focus Overlay (Single-Task Zero Clutter) -->
+  <div class="focus-overlay" id="focus-overlay">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <button class="icon-btn" id="btn-exit-focus">← 返回清單</button>
+      <span class="tag-pill" id="focus-tag"></span>
+    </div>
+
+    <div class="focus-center">
+      <div class="focus-micro-box" id="focus-micro" style="display:none;"></div>
+      <h2 id="focus-title" style="font-size:22px;margin:0 0 8px;"></h2>
+      <div class="focus-big-count num" id="focus-count">0 / 5</div>
+      <div class="progress-track" style="max-width:300px;margin:0 auto;">
+        <div class="progress-fill" id="focus-bar" style="width:0%;"></div>
+      </div>
+      <button class="focus-plus-btn" id="btn-focus-plus">＋1 完成</button>
+      <button class="icon-btn" id="btn-focus-minus" style="background:none;color:var(--muted);">撤銷 -1</button>
+    </div>
+
+    <div style="display:flex;gap:8px;">
+      <input type="text" id="focus-thought-input" placeholder="突然冒出雜念？打完按送出就忘掉它..." />
+      <button class="btn btn-butter" id="btn-focus-thought-save" style="flex-shrink:0;">暫存</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "gradstep_v1_data";
+
+    const PALETTE = [
+      { bg: "var(--mint-bg)", text: "var(--mint-text)", bar: "var(--mint)" },
+      { bg: "var(--lavender-bg)", text: "var(--lavender-text)", bar: "var(--lavender)" },
+      { bg: "var(--peach-bg)", text: "var(--peach-text)", bar: "var(--peach)" },
+      { bg: "var(--sky-bg)", text: "var(--sky-text)", bar: "var(--sky)" },
+      { bg: "var(--rose-bg)", text: "var(--rose-text)", bar: "var(--rose)" },
+      { bg: "var(--butter-bg)", text: "var(--butter-text)", bar: "var(--butter)" }
+    ];
+
+    function todayKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function defaultState() {
+      return {
+        subjects: ["工程數學", "電子學", "線性代數", "專業科目"],
+        tasks: [
+          {
+            id: "demo-1",
+            subject: "工程數學",
+            title: "傅立葉級數與轉換練習題",
+            done: 0,
+            target: 5,
+            unit: "題",
+            micro: "先翻開筆記，只寫第 1 題的積分式就好",
+            createdAt: Date.now()
+          },
+          {
+            id: "demo-2",
+            subject: "電子學",
+            title: "章節觀念與電路推導",
+            done: 0,
+            target: 3,
+            unit: "節",
+            micro: "把核心等效電路畫在白紙上",
+            createdAt: Date.now() - 1000
+          }
+        ],
+        thoughts: [],
+        dailyLog: {}, // { "YYYY-MM-DD": count }
+        subjectTotals: {}, // { "工程數學": count }
+        totalAllTime: 0,
+        totalThoughtsIntercepted: 0
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return Object.assign(defaultState(), parsed);
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let activeFilter = "全部";
+    let editingTaskId = null;
+    let focusTaskId = null;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function getSubjectStyle(sub) {
+      const idx = Math.max(0, state.subjects.indexOf(sub)) % PALETTE.length;
+      return PALETTE[idx];
+    }
+
+    function calcStreak() {
+      let streak = 0;
+      const d = new Date();
+      // Check today; if today is 0, check starting from yesterday
+      const tKey = todayKey();
+      if ((state.dailyLog[tKey] || 0) === 0) {
+        d.setDate(d.getDate() - 1);
+      }
+      while (true) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        const k = `${y}-${m}-${day}`;
+        if ((state.dailyLog[k] || 0) > 0) {
+          streak++;
+          d.setDate(d.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function adjustTaskProgress(taskId, delta) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      const next = Math.max(0, Math.min(task.target, task.done + delta));
+      const actualDelta = next - task.done;
+      if (actualDelta === 0) return;
+
+      task.done = next;
+      const tKey = todayKey();
+      state.dailyLog[tKey] = Math.max(0, (state.dailyLog[tKey] || 0) + actualDelta);
+      state.subjectTotals[task.subject] = Math.max(0, (state.subjectTotals[task.subject] || 0) + actualDelta);
+      state.totalAllTime = Math.max(0, (state.totalAllTime || 0) + actualDelta);
+
+      saveState();
+      renderAll();
+
+      if (focusTaskId === taskId) {
+        renderFocusOverlay();
+      }
+      if (actualDelta > 0 && task.done === task.target) {
+        showToast(`完成「${task.title}」`);
+      }
+    }
+
+    function renderHeaderAndSummary() {
+      const d = new Date();
+      const weekdays = ["日", "一", "二", "三", "四", "五", "六"];
+      document.getElementById("today-date").textContent =
+        `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} 週${weekdays[d.getDay()]}`;
+
+      document.getElementById("streak-pill").textContent = `連續 ${calcStreak()} 天`;
+
+      const todayCount = state.dailyLog[todayKey()] || 0;
+      let totalTarget = 0;
+      let totalDoneInList = 0;
+      state.tasks.forEach(t => {
+        totalTarget += t.target;
+        totalDoneInList += t.done;
+      });
+      const remaining = Math.max(0, totalTarget - totalDoneInList);
+      const pct = totalTarget > 0 ? Math.round((totalDoneInList / totalTarget) * 100) : 0;
+
+      document.getElementById("stat-today-done").textContent = todayCount;
+      document.getElementById("stat-remaining").textContent = remaining;
+      document.getElementById("stat-total-all").textContent = state.totalAllTime || 0;
+      document.getElementById("stat-pct").textContent = `${pct}%`;
+      document.getElementById("stat-progress-bar").style.width = `${pct}%`;
+    }
+
+    function renderChips() {
+      const wrap = document.getElementById("subject-chips");
+      const list = ["全部", ...state.subjects];
+      wrap.innerHTML = list.map(sub => `
+        <button class="chip ${activeFilter === sub ? "active" : ""}" data-sub="${escapeHtml(sub)}">${escapeHtml(sub)}</button>
+      `).join("");
+      wrap.querySelectorAll(".chip").forEach(btn => {
+        btn.onclick = () => {
+          activeFilter = btn.dataset.sub;
+          renderChips();
+          renderTasks();
+        };
+      });
+    }
+
+    function renderTasks() {
+      const filtered = state.tasks.filter(t => activeFilter === "全部" || t.subject === activeFilter);
+      const active = filtered.filter(t => t.done < t.target);
+      const completed = filtered.filter(t => t.done >= t.target);
+
+      document.getElementById("active-count-label").textContent = `${active.length} 項`;
+
+      const activeEl = document.getElementById("active-task-list");
+      if (active.length === 0) {
+        activeEl.innerHTML = `<div class="empty-state">目前沒有待完成任務，按上方「新增進度任務」建立目標。</div>`;
+      } else {
+        activeEl.innerHTML = active.map(taskCardHtml).join("");
+      }
+
+      const compSec = document.getElementById("completed-section");
+      const compEl = document.getElementById("completed-task-list");
+      if (completed.length > 0) {
+        compSec.style.display = "block";
+        compEl.innerHTML = completed.map(taskCardHtml).join("");
+      } else {
+        compSec.style.display = "none";
+      }
+
+      // Bind task events
+      document.querySelectorAll("[data-action]").forEach(el => {
+        el.onclick = (e) => {
+          e.stopPropagation();
+          const id = el.dataset.id;
+          const act = el.dataset.action;
+          if (act === "plus") adjustTaskProgress(id, 1);
+          else if (act === "minus") adjustTaskProgress(id, -1);
+          else if (act === "focus") openFocusOverlay(id);
+          else if (act === "edit") openTaskModal(id);
+        };
+      });
+    }
+
+    function taskCardHtml(t) {
+      const st = getSubjectStyle(t.subject);
+      const pct = t.target > 0 ? Math.round((t.done / t.target) * 100) : 0;
+      const isDone = t.done >= t.target;
+      return `
+        <div class="task-card ${isDone ? "done" : ""}">
+          <div class="task-top">
+            <div style="flex:1;cursor:pointer;" data-action="edit" data-id="${t.id}">
+              <span class="tag-pill" style="background:${st.bg};color:${st.text};">${escapeHtml(t.subject)}</span>
+              <h3 class="task-title">${escapeHtml(t.title)}</h3>
+              ${t.micro && !isDone ? `<div class="task-micro">第一步：${escapeHtml(t.micro)}</div>` : ""}
+            </div>
+            ${!isDone ? `<button class="focus-trigger" data-action="focus" data-id="${t.id}">專注</button>` : ""}
+          </div>
+          <div class="task-controls">
+            <div class="task-progress-wrap">
+              <div class="task-count-row num">
+                <span>${t.done} / ${t.target} ${escapeHtml(t.unit)}</span>
+                <span style="color:var(--muted);">${pct}%</span>
+              </div>
+              <div class="progress-track" style="height:7px;">
+                <div class="progress-fill" style="width:${pct}%;background:${st.bar};"></div>
+              </div>
+            </div>
+            <div class="stepper">
+              <button class="step-btn" data-action="minus" data-id="${t.id}">−</button>
+              <button class="step-btn plus" data-action="plus" data-id="${t.id}">＋</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderThoughts() {
+      const list = document.getElementById("thought-list");
+      const pendingCount = state.thoughts.filter(t => !t.cleared).length;
+      document.getElementById("thought-count-badge").textContent = `${pendingCount} 則`;
+
+      if (state.thoughts.length === 0) {
+        list.innerHTML = `<div class="empty-state">雜念箱是空的。讀書時腦袋突然想查什麼，按右下角「存雜念」先丟進來。</div>`;
+        return;
+      }
+
+      list.innerHTML = state.thoughts.map(th => {
+        const dt = new Date(th.ts);
+        const timeStr = `${dt.getMonth()+1}/${dt.getDate()} ${String(dt.getHours()).padStart(2,"0")}:${String(dt.getMinutes()).padStart(2,"0")}`;
+        return `
+          <div class="thought-item ${th.cleared ? "cleared" : ""}">
+            <div style="flex:1;cursor:pointer;" onclick="toggleThought('${th.id}')">
+              <div>${escapeHtml(th.text)}</div>
+              <div class="thought-meta num">${timeStr}</div>
+            </div>
+            <button class="icon-btn" onclick="deleteThought('${th.id}')">✕</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addThought(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      state.thoughts.unshift({
+        id: "th-" + Date.now(),
+        text: clean,
+        ts: Date.now(),
+        cleared: false
+      });
+      state.totalThoughtsIntercepted = (state.totalThoughtsIntercepted || 0) + 1;
+      saveState();
+      renderThoughts();
+      renderStats();
+      showToast("已暫存，回到題目上");
+    }
+
+    window.toggleThought = function(id) {
+      const item = state.thoughts.find(t => t.id === id);
+      if (!item) return;
+      item.cleared = !item.cleared;
+      saveState();
+      renderThoughts();
+    };
+
+    window.deleteThought = function(id) {
+      state.thoughts = state.thoughts.filter(t => t.id !== id);
+      saveState();
+      renderThoughts();
+    };
+
+    function renderStats() {
+      // 7-day & 14-day stats
+      const days = [];
+      let sum7 = 0;
+      let sum14 = 0;
+      let maxVal = 1;
+
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+        const val = state.dailyLog[key] || 0;
+        if (i < 7) sum7 += val;
+        sum14 += val;
+        if (val > maxVal) maxVal = val;
+        days.push({ label: `${d.getDate()}`, val });
+      }
+
+      document.getElementById("stat-7d").textContent = sum7;
+      document.getElementById("stat-thoughts-total").textContent = state.totalThoughtsIntercepted || 0;
+      document.getElementById("stat-14d-avg").textContent = `日均 ${(sum14 / 14).toFixed(1)}`;
+
+      const chart = document.getElementById("chart-14d");
+      chart.innerHTML = days.map(d => {
+        const h = d.val > 0 ? Math.max(10, Math.round((d.val / maxVal) * 84)) : 4;
+        return `
+          <div class="bar-col">
+            <div class="bar-val num">${d.val > 0 ? d.val : ""}</div>
+            <div class="bar-rect ${d.val === 0 ? "empty" : ""}" style="height:${h}px;"></div>
+            <div class="bar-day num">${d.label}</div>
+          </div>
+        `;
+      }).join("");
+
+      // Subject breakdown
+      const subWrap = document.getElementById("subject-stats-list");
+      const entries = Object.entries(state.subjectTotals || {}).filter(([, v]) => v > 0);
+      const totalSub = entries.reduce((acc, [, v]) => acc + v, 0);
+
+      if (entries.length === 0) {
+        subWrap.innerHTML = `<div style="font-size:13px;color:var(--muted);">尚無推進紀錄</div>`;
+      } else {
+        entries.sort((a, b) => b[1] - a[1]);
+        subWrap.innerHTML = entries.map(([sub, val]) => {
+          const pct = Math.round((val / totalSub) * 100);
+          const st = getSubjectStyle(sub);
+          return `
+            <div class="subject-stat-row">
+              <div class="progress-header">
+                <span style="font-weight:600;color:var(--text);">${escapeHtml(sub)}</span>
+                <span class="num">${val} (${pct}%)</span>
+              </div>
+              <div class="progress-track" style="height:8px;">
+                <div class="progress-fill" style="width:${pct}%;background:${st.bar};"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Subject management list
+      const manageWrap = document.getElementById("manage-subjects-list");
+      manageWrap.innerHTML = state.subjects.map(sub => {
+        const st = getSubjectStyle(sub);
+        return `
+          <span class="tag-pill" style="background:${st.bg};color:${st.text};padding:6px 10px;display:inline-flex;align-items:center;gap:6px;">
+            ${escapeHtml(sub)}
+            ${state.subjects.length > 1 ? `<span style="cursor:pointer;opacity:0.65;" onclick="removeSubject('${escapeHtml(sub)}')">✕</span>` : ""}
+          </span>
+        `;
+      }).join("");
+    }
+
+    window.removeSubject = function(sub) {
+      if (state.subjects.length <= 1) return;
+      state.subjects = state.subjects.filter(s => s !== sub);
+      if (activeFilter === sub) activeFilter = "全部";
+      saveState();
+      renderAll();
+    };
+
+    function openTaskModal(taskId = null) {
+      editingTaskId = taskId;
+      const sel = document.getElementById("task-subject");
+      sel.innerHTML = state.subjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+
+      const delBtn = document.getElementById("btn-delete-task");
+      if (taskId) {
+        const t = state.tasks.find(x => x.id === taskId);
+        if (!t) return;
+        document.getElementById("modal-task-heading").textContent = "編輯任務";
+        sel.value = state.subjects.includes(t.subject) ? t.subject : state.subjects[0];
+        document.getElementById("task-title").value = t.title;
+        document.getElementById("task-target").value = t.target;
+        document.getElementById("task-unit").value = t.unit;
+        document.getElementById("task-micro").value = t.micro || "";
+        delBtn.style.display = "inline-flex";
+      } else {
+        document.getElementById("modal-task-heading").textContent = "新增進度任務";
+        if (activeFilter !== "全部" && state.subjects.includes(activeFilter)) {
+          sel.value = activeFilter;
+        }
+        document.getElementById("task-title").value = "";
+        document.getElementById("task-target").value = 5;
+        document.getElementById("task-unit").value = "題";
+        document.getElementById("task-micro").value = "";
+        delBtn.style.display = "none";
+      }
+      document.getElementById("modal-task").classList.add("open");
+    }
+
+    function openFocusOverlay(taskId) {
+      focusTaskId = taskId;
+      renderFocusOverlay();
+      document.getElementById("focus-overlay").classList.add("open");
+    }
+
+    function renderFocusOverlay() {
+      const t = state.tasks.find(x => x.id === focusTaskId);
+      if (!t) return;
+      const st = getSubjectStyle(t.subject);
+      const tagEl = document.getElementById("focus-tag");
+      tagEl.textContent = t.subject;
+      tagEl.style.background = st.bg;
+      tagEl.style.color = st.text;
+
+      const microEl = document.getElementById("focus-micro");
+      if (t.micro) {
+        microEl.textContent = `無痛第一步：${t.micro}`;
+        microEl.style.display = "inline-block";
+      } else {
+        microEl.textContent = `先完成 1 ${t.unit} 就好，不想繼續隨時可以停`;
+        microEl.style.display = "inline-block";
+      }
+
+      document.getElementById("focus-title").textContent = t.title;
+      document.getElementById("focus-count").textContent = `${t.done} / ${t.target} ${t.unit}`;
+      const pct = t.target > 0 ? Math.round((t.done / t.target) * 100) : 0;
+      const bar = document.getElementById("focus-bar");
+      bar.style.width = `${pct}%`;
+      bar.style.background = st.bar;
+
+      const plusBtn = document.getElementById("btn-focus-plus");
+      if (t.done >= t.target) {
+        plusBtn.textContent = "✓ 本項目標已達成";
+      } else {
+        plusBtn.textContent = `＋1 完成 (${t.unit})`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function renderAll() {
+      renderHeaderAndSummary();
+      renderChips();
+      renderTasks();
+      renderThoughts();
+      renderStats();
+    }
+
+    // Event Listeners
+    document.querySelectorAll(".nav-item").forEach(btn => {
+      btn.onclick = () => {
+        const target = btn.dataset.view;
+        document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        document.getElementById(`view-${target}`).classList.add("active");
+        document.getElementById("fab-thought").style.display = target === "thoughts" ? "none" : "flex";
+        if (target === "stats") renderStats();
+      };
+    });
+
+    document.getElementById("btn-open-add").onclick = () => openTaskModal(null);
+    document.getElementById("btn-close-task-modal").onclick = () => document.getElementById("modal-task").classList.remove("open");
+
+    document.getElementById("btn-save-task").onclick = () => {
+      const subject = document.getElementById("task-subject").value;
+      const title = document.getElementById("task-title").value.trim();
+      const target = Math.max(1, parseInt(document.getElementById("task-target").value, 10) || 1);
+      const unit = document.getElementById("task-unit").value;
+      const micro = document.getElementById("task-micro").value.trim();
+
+      if (!title) {
+        showToast("請輸入任務名稱");
+        return;
+      }
+
+      if (editingTaskId) {
+        const t = state.tasks.find(x => x.id === editingTaskId);
+        if (t) {
+          t.subject = subject;
+          t.title = title;
+          t.target = target;
+          t.done = Math.min(t.done, target);
+          t.unit = unit;
+          t.micro = micro;
+        }
+      } else {
+        state.tasks.unshift({
+          id: "t-" + Date.now(),
+          subject,
+          title,
+          done: 0,
+          target,
+          unit,
+          micro,
+          createdAt: Date.now()
+        });
+      }
+      saveState();
+      renderAll();
+      document.getElementById("modal-task").classList.remove("open");
+    };
+
+    document.getElementById("btn-delete-task").onclick = () => {
+      if (!editingTaskId) return;
+      state.tasks = state.tasks.filter(x => x.id !== editingTaskId);
+      saveState();
+      renderAll();
+      document.getElementById("modal-task").classList.remove("open");
+      showToast("已刪除任務");
+    };
+
+    document.getElementById("btn-random-pick").onclick = () => {
+      const pool = state.tasks.filter(t => t.done < t.target && (activeFilter === "全部" || t.subject === activeFilter));
+      if (pool.length === 0) {
+        showToast("目前沒有未完成的任務");
+        return;
+      }
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      openFocusOverlay(chosen.id);
+    };
+
+    document.getElementById("btn-clear-done").onclick = () => {
+      state.tasks = state.tasks.filter(t => t.done < t.target);
+      saveState();
+      renderAll();
+      showToast("已清除完成項目");
+    };
+
+    // Quick Thought Modal
+    document.getElementById("fab-thought").onclick = () => {
+      document.getElementById("quick-thought-input").value = "";
+      document.getElementById("modal-thought").classList.add("open");
+      setTimeout(() => document.getElementById("quick-thought-input").focus(), 100);
+    };
+    document.getElementById("btn-close-thought-modal").onclick = () => document.getElementById("modal-thought").classList.remove("open");
+    document.getElementById("btn-save-quick-thought").onclick = () => {
+      const inp = document.getElementById("quick-thought-input");
+      if (inp.value.trim()) {
+        addThought(inp.value);
+        document.getElementById("modal-thought").classList.remove("open");
+      }
+    };
+
+    // Thoughts page input
+    document.getElementById("btn-add-thought-page").onclick = () => {
+      const inp = document.getElementById("thought-page-input");
+      if (inp.value.trim()) {
+        addThought(inp.value);
+        inp.value = "";
+      }
+    };
+    document.getElementById("btn-clear-thoughts").onclick = () => {
+      state.thoughts = state.thoughts.filter(t => !t.cleared);
+      saveState();
+      renderThoughts();
+    };
+
+    // Focus Overlay Controls
+    document.getElementById("btn-exit-focus").onclick = () => {
+      focusTaskId = null;
+      document.getElementById("focus-overlay").classList.remove("open");
+    };
+    document.getElementById("btn-focus-plus").onclick = () => {
+      if (focusTaskId) adjustTaskProgress(focusTaskId, 1);
+    };
+    document.getElementById("btn-focus-minus").onclick = () => {
+      if (focusTaskId) adjustTaskProgress(focusTaskId, -1);
+    };
+    document.getElementById("btn-focus-thought-save").onclick = () => {
+      const inp = document.getElementById("focus-thought-input");
+      if (inp.value.trim()) {
+        addThought(inp.value);
+        inp.value = "";
+      }
+    };
+
+    // Subject Management
+    document.getElementById("btn-add-subject").onclick = () => {
+      const inp = document.getElementById("new-subject-input");
+      const val = inp.value.trim();
+      if (!val) return;
+      if (!state.subjects.includes(val)) {
+        state.subjects.push(val);
+        saveState();
+        renderAll();
+        inp.value = "";
+      }
+    };
+
+    // Backup Export / Import
+    document.getElementById("btn-export-data").onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `gradstep-backup-${todayKey()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("已匯出備份檔");
+    };
+
+    document.getElementById("btn-import-data").onclick = () => {
+      document.getElementById("import-file-input").click();
+    };
+    document.getElementById("import-file-input").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (imported && Array.isArray(imported.tasks)) {
+            state = Object.assign(defaultState(), imported);
+            saveState();
+            renderAll();
+            showToast("資料還原成功");
+          } else {
+            showToast("檔案格式不符");
+          }
+        } catch {
+          showToast("讀取失敗");
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    // Backdrop click close
+    document.querySelectorAll(".modal-backdrop").forEach(bd => {
+      bd.onclick = (e) => {
+        if (e.target === bd) bd.classList.remove("open");
+      };
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
